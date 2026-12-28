@@ -1,0 +1,45 @@
+<?xml version="1.0"?>
+<!-- Truth-inclusive ICARUSNuGraphAnalyzer (nugraph_analyser_wtruth_v3.fcl, CryoE + CryoW) over
+     existing stage1 files. Output (hist_*.root) goes to persistent.
+     The tarball needs an icaruscode area with the truth analyzer built (see ../README.md);
+     the NuGraph2 model inside it isn't used here, the scores are read from the stage1 files.
+     Run it before scratch purges the stage1 files. -->
+<!DOCTYPE project [
+<!ENTITY user           "YOUR_USERNAME">
+<!ENTITY tarball        "icaruscode-workingarea-v10_06_00_04p04_truthana.tar.gz">
+<!ENTITY stage1_list    "/path/to/stage1_files.list">
+<!ENTITY njobs          "5000">
+<!ENTITY release        "v10_06_00_04p04" >
+<!ENTITY name           "BNB_NuGraph_v10_06_00_04p04_mymodel">
+<!ENTITY scratch_dir    "/pnfs/icarus/scratch/users/&user;/v10_06_00_04p04/nugraph">
+<!ENTITY persistent_dir "/pnfs/icarus/persistent/users/&user;/v10_06_00_04p04/nugraph">
+<!ENTITY resilient_dir  "/pnfs/icarus/resilient/users/&user;">
+]>
+<job>
+<project name="&name;">
+<numevents>100000</numevents>
+<os>SL7</os>
+<resource>DEDICATED,OPPORTUNISTIC</resource>
+<larsoft>
+<tag>&release;</tag>
+<qual>e26:prof</qual>
+<local>&resilient_dir;/tarballs/&tarball;</local>
+</larsoft>
+<stage name="nugraphana">
+<fcl>nugraph_analyser_wtruth_v3.fcl</fcl>
+<outdir>&persistent_dir;/&name;/nugraphana</outdir>
+<workdir>&resilient_dir;/workdirs/&name;/nugraphana</workdir>
+<logdir>&scratch_dir;/&name;/nugraphana</logdir>
+<bookdir>&scratch_dir;/&name;/nugraphana</bookdir>
+<numjobs>&njobs;</numjobs>
+<maxfilesperjob>1</maxfilesperjob>
+<inputlist>&stage1_list;</inputlist>
+<datatier>ana</datatier>
+<memory>8000</memory>
+<disk>50GB</disk>
+<jobsub>--expected-lifetime=3h --generate-email-summary -l +SingularityImage="/cvmfs/singularity.opensciencegrid.org/fermilab/fnal-wn-sl7:latest" --append_condor_requirements='(TARGET.HAS_SINGULARITY=?=true)'</jobsub>
+</stage>
+<filetype>mc</filetype>
+<runtype>bnb</runtype>
+</project>
+</job>

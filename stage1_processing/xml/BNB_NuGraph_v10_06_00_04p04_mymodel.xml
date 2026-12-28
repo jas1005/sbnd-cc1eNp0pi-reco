@@ -1,0 +1,64 @@
+<?xml version="1.0"?>
+<!-- Your own NuGraph2 model: stage0 -> stage1 (NuGraphReco) -> flat CAF, v10_06_00_04p04.
+     Fill in the entities below. Run it with njobs = 10 first (and a new name), check the
+     output, then do the full run. stage1 goes to scratch (purged, least recently used
+     first), caf goes to persistent. The project.py commands are in ../README.md. -->
+<!DOCTYPE project [
+<!ENTITY user           "YOUR_USERNAME">
+<!ENTITY tarball        "icaruscode-workingarea-v10_06_00_04p04_mymodel.tar.gz">
+<!ENTITY stage0_list    "/path/to/stage0_files.list">
+<!ENTITY release        "v10_06_00_04p04" >
+<!ENTITY file_type      "mc" >
+<!ENTITY run_type       "bnb" >
+<!ENTITY name           "BNB_NuGraph_v10_06_00_04p04_mymodel">
+<!ENTITY njobs          "5000">
+<!ENTITY nevents        "100000">
+<!ENTITY scratch_dir    "/pnfs/icarus/scratch/users/&user;/v10_06_00_04p04/nugraph">
+<!ENTITY persistent_dir "/pnfs/icarus/persistent/users/&user;/v10_06_00_04p04/nugraph">
+<!ENTITY resilient_dir  "/pnfs/icarus/resilient/users/&user;">
+]>
+<job>
+<project name="&name;">
+<numevents>&nevents;</numevents>
+<os>SL7</os>
+<resource>DEDICATED,OPPORTUNISTIC</resource>
+<larsoft>
+<tag>&release;</tag>
+<qual>e26:prof</qual>
+<local>&resilient_dir;/tarballs/&tarball;</local>
+</larsoft>
+
+<stage name="stage1">
+<fcl>stage1_run2_icarus_overlay_NuGraphReco_mymodel.fcl</fcl>
+<outdir>&scratch_dir;/&name;/stage1/&njobs;</outdir>
+<workdir>&resilient_dir;/workdirs/&name;/stage1/&njobs;</workdir>
+<logdir>&scratch_dir;/&name;/stage1/&njobs;</logdir>
+<bookdir>&scratch_dir;/&name;/stage1/&njobs;</bookdir>
+<numjobs>&njobs;</numjobs>
+<maxfilesperjob>1</maxfilesperjob>
+<inputlist>&stage0_list;</inputlist>
+<datatier>reconstructed</datatier>
+<memory>12000</memory>
+<disk>100GB</disk>
+<jobsub>--expected-lifetime=12h --generate-email-summary -l +SingularityImage="/cvmfs/singularity.opensciencegrid.org/fermilab/fnal-wn-sl7:latest" --append_condor_requirements='(TARGET.HAS_SINGULARITY=?=true)'</jobsub>
+</stage>
+
+<stage name="caf">
+<fcl>cafmakerjob_icarus_detsim2d_systtools_and_fluxwgt_overlay_NuGraphReco.fcl</fcl>
+<outdir>&persistent_dir;/&name;/caf/&njobs;</outdir>
+<workdir>&resilient_dir;/workdirs/&name;/caf/&njobs;</workdir>
+<logdir>&persistent_dir;/&name;/caf/&njobs;</logdir>
+<bookdir>&persistent_dir;/&name;/caf/&njobs;</bookdir>
+<numjobs>&njobs;</numjobs>
+<maxfilesperjob>1</maxfilesperjob>
+<inputlist>&scratch_dir;/&name;/stage1/&njobs;/files.list</inputlist>
+<datatier>reconstructed</datatier>
+<memory>10000</memory>
+<disk>50GB</disk>
+<jobsub>--expected-lifetime=12h --generate-email-summary -l +SingularityImage="/cvmfs/singularity.opensciencegrid.org/fermilab/fnal-wn-sl7:latest" --append_condor_requirements='(TARGET.HAS_SINGULARITY=?=true)'</jobsub>
+</stage>
+
+<filetype>&file_type;</filetype>
+<runtype>&run_type;</runtype>
+</project>
+</job>

@@ -1,0 +1,30 @@
+# stage1_run2_icarus_overlay_NuGraphReco_mymodel.fcl
+# Stage 1 with your own NuGraph2 model swapped in. Copy, rename, fill in the <...> bits.
+#
+# - The #include has to stay the FIRST line that isn't a comment. Without it the overrides
+#   below attach to nothing, and lar only prints a "not assigned" warning.
+# - modelFileName is looked up on FW_SEARCH_PATH: put the .pt under
+#   localProducts*/icaruscode/<version>/scripts/ (not job/, which isn't on the path).
+# - avgs_* / devs_* are the feature normalisation the model was trained with, one row per
+#   plane (u, v, y), each row [wire, time, integral, rms]. They come with the model, so ask
+#   whoever trained it. Wrong constants don't crash anything, the scores are just bad.
+# - NGMultiSliceCryoE/W are the modules that actually run in stage 1 (the single-slice
+#   NuGraphCryoE/W aren't scheduled), so override those two.
+
+#include "stage1_run2_icarus_overlay_NuGraphReco.fcl"
+
+physics.producers.NGMultiSliceCryoE.modelFileName: "<my_model>.pt"
+physics.producers.NGMultiSliceCryoE.avgs_u: [<wire>, <time>, <integral>, <rms>]
+physics.producers.NGMultiSliceCryoE.devs_u: [<wire>, <time>, <integral>, <rms>]
+physics.producers.NGMultiSliceCryoE.avgs_v: [<wire>, <time>, <integral>, <rms>]
+physics.producers.NGMultiSliceCryoE.devs_v: [<wire>, <time>, <integral>, <rms>]
+physics.producers.NGMultiSliceCryoE.avgs_y: [<wire>, <time>, <integral>, <rms>]
+physics.producers.NGMultiSliceCryoE.devs_y: [<wire>, <time>, <integral>, <rms>]
+
+physics.producers.NGMultiSliceCryoW.modelFileName: "<my_model>.pt"
+physics.producers.NGMultiSliceCryoW.avgs_u: [<wire>, <time>, <integral>, <rms>]
+physics.producers.NGMultiSliceCryoW.devs_u: [<wire>, <time>, <integral>, <rms>]
+physics.producers.NGMultiSliceCryoW.avgs_v: [<wire>, <time>, <integral>, <rms>]
+physics.producers.NGMultiSliceCryoW.devs_v: [<wire>, <time>, <integral>, <rms>]
+physics.producers.NGMultiSliceCryoW.avgs_y: [<wire>, <time>, <integral>, <rms>]
+physics.producers.NGMultiSliceCryoW.devs_y: [<wire>, <time>, <integral>, <rms>]
