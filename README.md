@@ -1,6 +1,6 @@
 # 🔬 ICARUS CC1e0pi Selection Framework
 
-> A modular CAFAna/SBNAna-based selection framework for the **BNB CC1eNp0π** channel in ICARUS, supporting both Pandora (legacy) and NuGraph2 reconstruction workflows.
+> A modular CAFAna/SBNAna-based selection framework for the **BNB CC1eNp0$\pi$** channel in ICARUS, supporting both Pandora (legacy) and NuGraph2 reconstruction workflows, plus the stage-1 tooling to run your own NuGraph2 model.
 
 ---
 
@@ -25,16 +25,16 @@
 
 ## ⚛️ Physics Signal Definition
 
-**CC1eNp0pi** — charged-current electron neutrino interaction with:
+**CC1eNp0pi**: charged-current electron neutrino interaction with:
 
 | Particle | Requirement |
 |----------|-------------|
 | Primary electron | Exactly 1, KE > 200 MeV (configurable) |
-| Protons | ≥ 1 visible, KE > 50 MeV, contained (configurable) |
+| Protons | >= 1 visible, KE > 50 MeV, contained (configurable) |
 | Pions | 0 visible (KE < 25 MeV threshold) |
 | Vertex | Inside fiducial volume |
 
-> **Note on cuts:** The initial cuts in this first version are those developed by [Riccardo Triozzi](https://github.com/rtriozzi) and collaborators for a Pandora-based NuMI νe CC selection. They serve here as a diagnostic baseline for BNB before subsequent tuning. Future versions will focus on BNB-optimised cuts.
+> **Note on cuts:** The initial cuts in this first version are those developed by [Riccardo Triozzi](https://github.com/rtriozzi) and collaborators for a Pandora-based NuMI $\nu_e$ CC selection. They serve here as a diagnostic baseline for BNB before subsequent tuning. Future versions will focus on BNB-optimised cuts.
 
 ---
 
@@ -42,38 +42,44 @@
 
 A quick map from *"I want X"* to *"run Y"*:
 
-| You want… | Run | Lives in |
+| You want... | Run | Lives in |
 |---|---|---|
-| The CC1e0pi selection ntuple (slice + per-PFP trees) | `cafe -bq` over flat CAFs | `src/CC1e0piSelection_MakeAll.C` |
+| The CC1e0pi selection ntuple (slice, per-PFP and truth trees) | `cafe -bq` over flat CAFs | `src/CC1e0piSelection_MakeAll.C` |
 | A quick efficiency sanity check on a few files | `cafe -bq` | `src/CC1e0piSelection_MakeEfficiency.C` |
 | A full-sample run over thousands of CAFs | batched / parallel `cafe` | `src/run_cc1e0pi_parallel.sh`, `src/run_cc1e0pi_batches.sh` |
-| Efficiency, purity, cut flow, FOM scans, Pareto front, Eν resolution | notebook on the ntuple | `notebooks/cc1e0pi_analysis.ipynb` |
-| Pandora vs Pandora+NuGraph2 cut sequence straight from a flat CAF | notebook | `notebooks/caf_pandora_vs_ng2_single_file_diagnostics.ipynb` |
-| How often a BNB spill has more than one neutrino (pile-up) | notebook | `notebooks/neutrino_pileup_study.ipynb` |
-| A file list from grid CAF output | notebook | `notebooks/fromXMLOutput_to_FileList.ipynb` |
-| NuGraph2 hit-level views, truth labels, confusion matrices | stage1 → `ICARUSNuGraphAnalyzer` → notebook | `stage1_processing/` |
-| Pandora-only or NuGraph2 shower / proton ID | flip `USE_NUGRAPH` | `include/Config.h` |
+| Pandora-only or NuGraph2 shower / proton / pion ID | flip `USE_NUGRAPH` | `include/Config.h` |
+| Cut flow with per-neutrino efficiency, eff / pur vs $E_\nu$, cut scans, efficiency-locked tuning, the efficiency-purity frontier, vertex-quality studies | notebook on the ntuple(s) | `caf_processing/notebooks/cc1e0pi_selection_tuning.ipynb` |
+| Punzi FOM sweeps, cut ordering, 2D eff / pur maps, $E_\nu$ resolution (Pandora-only, first BNB pass) | notebook on the ntuple | `caf_processing/notebooks/cc1e0pi_analysis.ipynb` |
+| Stage 1 with your own NuGraph2 model, then CAFs | wrapper FCL + grid XML | `stage1_processing/` (see its README) |
+| NuGraph2 hit-level views, truth labels, recall / precision | stage1 -> `ICARUSNuGraphAnalyzer` -> notebook or `tools/ngprec.py` | `stage1_processing/` |
 
 ---
 
 ## 🏷️ Version History
 
-### `v1.1.0` — Scale-up + stage-1 tooling *(this release)*
+### `v1.2.0`: Tools for new models and new samples *(this release)*
+- `caf_processing/notebooks/cc1e0pi_selection_tuning.ipynb`: the tuning workflow from the Dec 2026 BNB study, made generic (point it at up to three MakeAll outputs). No outputs or results saved
+- `NG_HAS_PLANE` in `Config.h`: the per-plane NuGraph variables (`slc.ng_plane`) are now optional, so `USE_NUGRAPH` compiles against sbnanaobj versions without them (e.g. the local sbnana used for v10_06_00_04p04 CAFs)
+- `run_cc1e0pi_batches.sh` no longer has my paths hard-coded, and `RUN_DATE=...` lets a run that crossed midnight pick up where it left off
+- The macros point at a placeholder file list and a generic output file
+- `stage1_processing/`: templates (FCL + grid XMLs) and instructions for running stage 1 with your own NuGraph2 model, a both-cryostat analyzer FCL, and `tools/ngprec.py` for a quick terminal recall / precision check
+
+### `v1.1.0`: Scale-up + stage-1 tooling
 - `MakeAll.C` v4: extra trees `ntuple_allsig` (every true-signal slice, no preselection) and `ntuple_truth` (one row per true signal neutrino), a `cutflow/` directory with raw counts per step, and spectra at earlier cut stages
 - `NTUPLE_KEEP_PRE_FLASH` in `Config.h`: the ntuple now keeps slices that fail the flash match, so presel and FM can both be applied in Python (set to `false` for the old behaviour)
 - Default mode is back to Pandora (`USE_NUGRAPH` commented out), matching this README
 - Batch and parallel `cafe` runners for full-sample production
 - `stage1_processing/`: FCLs, grid XMLs and notebooks for NuGraph2 hit-level studies with `ICARUSNuGraphAnalyzer`
-- Example notebooks: single-file Pandora vs NG2 diagnostics, pile-up study, grid output → file list
+- Example notebooks: single-file Pandora vs NG2 diagnostics, pile-up study, grid output -> file list
 - The v1.0 macro is tagged `macro-v3` (`git checkout macro-v3 -- src/CC1e0piSelection_MakeAll.C` to get it back)
 
-### `v1.0.0` — Proof of Principle
+### `v1.0.0`: Proof of Principle
 - Initial framework with modular split headers
 - TTree ntuple output for downstream Python analysis
 - NuGraph2 toggle via `#define USE_NUGRAPH` in `Config.h`
 - Supports both NuGraph2 and vanilla Pandora flat CAF inputs
 - First BNB files: official CAFs produced in `v10_06_00_06p03`
-- Cuts derived from Pandora-based NuMI νe CC selections as a baseline
+- Cuts derived from Pandora-based NuMI $\nu_e$ CC selections as a baseline
 - Per-PFP vector branches for full NuGraph vs Pandora comparison
 - Efficiency, purity, and selection plots in a single `MakeAll.C` run
 
@@ -85,30 +91,30 @@ A quick map from *"I want X"* to *"run Y"*:
 
 ```
 icarus-cc1e0pi-reco/
-│
-├── include/
-│   ├── Config.h                          # Tunable constants, USE_NUGRAPH + NTUPLE_KEEP_PRE_FLASH toggles
-│   ├── CC1e0piSelection_Vars_Base.h      # Geometry, basic vars, particle ID helpers
-│   ├── CC1e0piSelection_Vars_Reco.h      # Mode-dependent reco vars (shower/proton)
-│   ├── CC1e0piSelection_Vars_Derived.h   # Shower/proton/neutrino vars, SelectionPlots
-│   ├── CC1e0piSelection_Vars_NuGraph.h   # NuGraph-only vars (compiled only if USE_NUGRAPH)
-│   ├── CC1e0piSelection_Cuts.h           # All cuts, SelDef struct, cutflow steps
-│   ├── CC1e0piSelection_TruthCuts.h      # Signal definition, truth cuts, interaction types
-│   ├── CC1e0piSelection_Efficiency.h     # SpillMultiVar efficiency machinery + truth ntuple vars
-│   └── CC1e0piSelection_Ntuple.h         # TTree branch definitions for Python analysis
-│
-├── src/
-│   ├── CC1e0piSelection_MakeEfficiency.C # Efficiency plots + debug ntuple (fast iteration)
-│   ├── CC1e0piSelection_MakeAll.C        # Full production: efficiency + purity + selection + ntuples
-│   ├── run_cc1e0pi_parallel.sh           # Split a CAF list into batches, run N cafe jobs in parallel
-│   └── run_cc1e0pi_batches.sh            # Same idea, one batch at a time
-│
-├── notebooks/                            # Analysis + example notebooks (see "What This Repo Can Produce")
-├── stage1_processing/                    # NuGraph2 hit-level studies (own README inside)
-│   ├── fcl/  xml/  analyzer/  notebooks/
-├── CAFVersionFigures/                    # Branch-overlap figures used below
-│
-└── output/  batch_*/                     # ← not tracked by git
+|
++-- include/
+|   +-- Config.h                          # Tunable constants, USE_NUGRAPH / NG_HAS_PLANE / NTUPLE_KEEP_PRE_FLASH
+|   +-- CC1e0piSelection_Vars_Base.h      # Geometry, basic vars, particle ID helpers
+|   +-- CC1e0piSelection_Vars_Reco.h      # Mode-dependent reco vars (shower/proton)
+|   +-- CC1e0piSelection_Vars_Derived.h   # Shower/proton/neutrino vars, SelectionPlots
+|   +-- CC1e0piSelection_Vars_NuGraph.h   # NuGraph-only vars (compiled only if USE_NUGRAPH)
+|   +-- CC1e0piSelection_Cuts.h           # All cuts, SelDef struct, cutflow steps
+|   +-- CC1e0piSelection_TruthCuts.h      # Signal definition, truth cuts, interaction types
+|   +-- CC1e0piSelection_Efficiency.h     # SpillMultiVar efficiency machinery + truth ntuple vars
+|   +-- CC1e0piSelection_Ntuple.h         # TTree branch definitions for Python analysis
+|
++-- src/
+|   +-- CC1e0piSelection_MakeEfficiency.C # Efficiency plots + debug ntuple (fast iteration)
+|   +-- CC1e0piSelection_MakeAll.C        # Full production: efficiency + purity + selection + ntuples
+|   +-- run_cc1e0pi_parallel.sh           # Split a CAF list into batches, run N cafe jobs in parallel
+|   +-- run_cc1e0pi_batches.sh            # Same idea, one batch at a time, from pre-split lists
+|
++-- caf_processing/notebooks/             # Analysis notebooks on the ntuple (see "What This Repo Can Produce")
++-- stage1_processing/                    # NuGraph2 models in stage 1 + hit-level studies (own README inside)
+|   +-- fcl/  xml/  analyzer/  notebooks/  tools/
++-- CAFVersionFigures/                    # Branch-overlap figures used below
+|
++-- output/  batch_*/                     # <- not tracked by git
 ```
 
 ---
@@ -134,7 +140,7 @@ htgettoken -a htvaultprod.fnal.gov -i icarus
 
 Choose based on which icaruscode version you need:
 
-#### Option A — icaruscode `v10_06_00_01p01` *(NuGraph variables)*
+#### Option A: icaruscode `v10_06_00_01p01` *(NuGraph variables)*
 
 ```bash
 cd /exp/icarus/data/users/sdey2/NuGraphReco/sbnana_NG2
@@ -145,7 +151,7 @@ mrbslp
 htgettoken -a htvaultprod.fnal.gov -i icarus
 ```
 
-#### Option B — icaruscode `v10_06_00_04p04` *(2D deconvolution)*
+#### Option B: icaruscode `v10_06_00_04p04` *(2D deconvolution)*
 
 Use a **fresh shell** for this, one that hasn't sourced an icaruscode dev area. Stacking two mrb areas in one shell mixes up `PATH`.
 
@@ -155,7 +161,7 @@ source /cvmfs/icarus.opensciencegrid.org/products/icarus/setup_icarus.sh
 cd /exp/icarus/data/users/sdey2/NuGraphReco/sbnana_v04p04
 source localProducts*/setup && mrbslp
 htgettoken -a htvaultprod.fnal.gov -i icarus
-which cafe    # should point inside sbnana_v04p04/localProducts…
+which cafe    # should point inside sbnana_v04p04/localProducts...
 ```
 
 > ⚠️ A locally built sbnana is required for v04p04 CAFs. The UPS version (`v10_01_01`) is compiled for an older kernel (`Linux64bit+3.10-2.17`) and causes heap corruption when reading v04p04 flat CAFs. The local build at `/exp/icarus/data/users/sdey2/NuGraphReco/sbnana_v04p04` compiles the same tag natively for `Linux64bit+5.14-2.17`.
@@ -166,10 +172,10 @@ which cafe    # should point inside sbnana_v04p04/localProducts…
 
 ## 📐 Include Order
 
-The headers have strict dependencies — always include in this order:
+The headers have strict dependencies, so always include in this order:
 
 ```cpp
-#include "Config.h"                          // no dependencies
+#include "Config.h"                           // no dependencies
 #include "CC1e0piSelection_Vars_Base.h"       // needs Config.h
 #include "CC1e0piSelection_Vars_Reco.h"       // needs Vars_Base.h
 #include "CC1e0piSelection_Vars_Derived.h"    // needs Vars_Base.h + Vars_Reco.h
@@ -190,18 +196,26 @@ In `Config.h`, comment or uncomment this line to switch modes:
 // #define USE_NUGRAPH   // comment out for Pandora (legacy) mode
 ```
 
-| Mode | Toggle state | Shower ID | Proton ID |
-|------|-------------|-----------|-----------|
-| **Pandora (default)** | Commented out | Track score threshold | Chi2 PID |
-| **NuGraph2** | Defined | Semantic category (`sem_cat == 2`) | Semantic category (`sem_cat == 1`) |
+| Mode | Toggle state | Electron (shower) | Protons | Pions / other | Muon veto |
+|------|-------------|-------------------|---------|---------------|-----------|
+| **Pandora (default)** | Commented out | largest primary PFP with track score < 0.5 | track-like, $\chi^2$ PID | track-like, $\chi^2$ PID | longest primary track, $\chi^2_\mu$ / $\chi^2_p$ |
+| **NuGraph2** | Defined | largest primary shower-labelled PFP (`sem_cat == 2`) | HIP-labelled (`sem_cat == 1`) | MIP-labelled (`sem_cat == 0`) | longest primary MIP-labelled track |
 
-The `#define` controls `#ifdef USE_NUGRAPH` blocks in `Vars_Reco.h`, `Vars_NuGraph.h`, and `Ntuple.h`. Running in Pandora mode with flat CAFs that don't have NuGraph branches is fully supported — no NuGraph proxy fields are accessed.
+The `#define` controls `#ifdef USE_NUGRAPH` blocks in `Vars_Reco.h`, `Vars_NuGraph.h`, and `Ntuple.h`. Running in Pandora mode with flat CAFs that don't have NuGraph branches is fully supported: no NuGraph proxy fields are accessed. Which one you want depends on the question, so the default is just a default.
+
+With `USE_NUGRAPH` on, also decide on `NG_HAS_PLANE`:
+
+```cpp
+// #define NG_HAS_PLANE   // per-plane NuGraph variables (slc.ng_plane)
+```
+
+Turn it on only if your sbnanaobj has `slc.ng_plane` (vertex HIP hits, per-plane shower hits). The local sbnana used for v10_06_00_04p04 CAFs (sbnanaobj v10_00_05) doesn't, and the macro won't compile there with it on.
 
 ---
 
 ## 🚀 Running the Code
 
-Update the `listFile` path inside the `.C` file to point to your file list, then:
+Set the `listFile` path inside the `.C` file to your file list (it's a placeholder in the repo), then:
 
 ```bash
 cd src/
@@ -236,10 +250,15 @@ What it does:
 - splits `<caf_list>` into chunks of `files_per_batch`
 - for each chunk, makes a copy of `CC1e0piSelection_MakeAll.C` with its own `listFile`, output file and function name
 - runs up to `n_parallel` of them at once from `batch_<tag>/` (each with a 90-minute timeout)
-- writes one ROOT file per batch to `output/root/batches_<tag>/`, renaming `.tmp` → `.root` only when a batch finishes cleanly
+- writes one ROOT file per batch to `output/root/batches_<tag>/`, renaming `.tmp` -> `.root` only when a batch finishes cleanly
 - refreshes your bearer token in the background while it runs
 
-`run_cc1e0pi_batches.sh` does the same thing one batch at a time.
+`run_cc1e0pi_batches.sh` does the same thing one batch at a time, over lists you've already split (`BATCH_DIR`). Its paths default to this checkout and can all be overridden from the environment, e.g.
+
+```bash
+BATCH_DIR=/path/to/lists SBNANA_AREA=/path/to/sbnana_v04p04 ./run_cc1e0pi_batches.sh
+RUN_DATE=20261227 ./run_cc1e0pi_batches.sh     # restart yesterday's run in the same folder
+```
 
 > 💡 **Quiet doesn't mean stuck.** Reading CAFs over xrootd can be slow, so a batch may show no output for a while. Avoid Ctrl-Z: it suspends the job rather than stopping it.
 
@@ -263,7 +282,7 @@ Both macros write two TTrees under a loose preselection. By default (`NTUPLE_KEE
 | Output | Contents |
 |------|----------|
 | `ntuple_allsig` | every true-signal slice, **no preselection**, with the presel / FV / FM flags and reco vertex. Useful for *"why did this signal neutrino never make it into `ntuple`?"* |
-| `ntuple_truth` | one row per true CC1e0pi neutrino (E, vertex, electron KE, visible protons), the efficiency denominator |
+| `ntuple_truth` | one row per true CC1e0pi neutrino ($E$, vertex, electron KE, visible protons), the efficiency denominator |
 | `cutflow/` | raw slice counts after each cumulative cut, for all slices and for signal |
 
 > ⚠️ When comparing against an ntuple made with the v1.0 macro (`macro-v3` tag), remember that one only holds FM-passing slices. Compare like with like, e.g. efficiency after FM.
@@ -277,10 +296,10 @@ import numpy as np
 
 f = uproot.open("output/root/CC1e0piSelection_Efficiency.root")
 
-# flat branches → pandas DataFrame
+# flat branches -> pandas DataFrame
 df = f["ntuple/ntuple"].arrays(library="pd")
 
-# per-PFP vector branches → awkward arrays
+# per-PFP vector branches -> awkward arrays
 pfp = f["ntuple_pfp/ntuple_pfp"].arrays(library="ak")
 
 # apply cuts in Python
@@ -294,14 +313,14 @@ efficiency = (signal_mask & selected_mask).sum() / signal_mask.sum()
 for threshold in [0.1, 0.15, 0.2, 0.25, 0.3]:
     sig = signal_mask & (df["true_electron_ke"] > threshold)
     eff = (sig & selected_mask).sum() / sig.sum()
-    print(f"  KE > {threshold:.2f} GeV → efficiency = {eff:.3f}")
+    print(f"  KE > {threshold:.2f} GeV -> efficiency = {eff:.3f}")
 ```
 
 ### Flat branch groups
 
 | Prefix | Description |
 |--------|-------------|
-| `true_*` | Truth: neutrino kinematics, Q², W, particle counts, thresholds |
+| `true_*` | Truth: neutrino kinematics, $Q^2$, $W$, particle counts, thresholds |
 | `reco_vtx_*` | Reconstructed vertex position and FV flag |
 | `shower_*` | Leading shower: all 3 planes of energy/dEdx/hits, NuGraph scores |
 | `fm_*` | Flash match variables |
@@ -317,11 +336,12 @@ for threshold in [0.1, 0.15, 0.2, 0.25, 0.3]:
 
 ## ⚙️ Key Tunable Parameters
 
-All thresholds live in `Config.h` — change them there and recompile:
+All thresholds live in `Config.h`; change them there and recompile:
 
 | Parameter | Default | Description |
 |-----------|---------|-------------|
 | `USE_NUGRAPH` | commented out | Pandora (off) or NuGraph2 (on) shower / proton ID |
+| `NG_HAS_PLANE` | commented out | Per-plane NuGraph variables (needs `slc.ng_plane` in sbnanaobj) |
 | `NTUPLE_KEEP_PRE_FLASH` | `true` | Keep slices failing the flash match in the ntuple |
 | `THRESHOLD_E` | `0.2 GeV` | Min true electron KE for signal definition |
 | `VISIBILTY_THRESHOLD_P` | `0.05 GeV` | Min true proton KE |
@@ -330,8 +350,8 @@ All thresholds live in `Config.h` — change them there and recompile:
 | `SHOWER_DEDX_MAX` | `3.5 MeV/cm` | Max shower dEdx cut |
 | `SHOWER_ANGLE_MAX` | `10 deg` | Max shower opening angle cut |
 | `SHOWER_CONVGAP_MAX` | `5 cm` | Max shower conversion gap cut |
-| `FM_DELTA_Z_MIN/MAX` | `0 / 100 cm` | Flash match ΔZ window |
-| `FM_FLASH_T_MIN/MAX` | `-1 / 11 µs` | Flash time window |
+| `FM_DELTA_Z_MIN/MAX` | `0 / 100 cm` | Flash match $\Delta z$ window |
+| `FM_FLASH_T_MIN/MAX` | `-1 / 11 us` | Flash time window |
 | `PROTON_CHI2_MAX` | `100` | Max chi2 proton for proton ID |
 | `MUON_CHI2_MUON_MAX` / `MUON_CHI2_PROTON_MIN` | `30` / `60` | Muon veto |
 | `PION_CHI2_MIN` | `100` | Pion veto |
@@ -342,11 +362,12 @@ All thresholds live in `Config.h` — change them there and recompile:
 
 ## 🧩 Stage-1 / NuGraph2 Hit-Level Studies
 
-The CAF-level selection above tells you *what* gets selected. To see *why*, you need hit-level information: which hits NuGraph2 kept, what class it gave each one, and what the truth was. That lives in `stage1_processing/`:
+The CAF-level selection above tells you *what* gets selected. To see *why*, you need hit-level information: which hits NuGraph2 kept, what class it gave each one, and what the truth was. And to try a new model, you need to run stage 1 with it first. Both live in `stage1_processing/`:
 
+- **your own NuGraph2 model in stage 1**: a wrapper FCL that swaps the model and its normalisation in, checks to run before the grid, and grid XML templates for stage1 + caf
 - **`ICARUSNuGraphAnalyzer`** (truth-inclusive version) runs on stage-1 files and writes per-hit, per-slice and per-PFP trees with NuGraph2 scores and truth labels
-- the FCLs and grid XMLs to run it, locally or on the grid
-- notebooks for an event viewer, truth checks, recall / precision confusion matrices with event-level bootstrap errors, and an original-vs-fixed analyzer comparison
+- the FCLs and grid XMLs to run it, locally or on the grid, and `tools/ngprec.py` for a quick terminal check
+- notebooks for an event viewer, truth checks, and recall / precision confusion matrices with event-level bootstrap errors
 
 👉 Start with [`stage1_processing/README.md`](stage1_processing/README.md).
 
@@ -354,14 +375,14 @@ The CAF-level selection above tells you *what* gets selected. To see *why*, you 
 
 ## 📝 Notes on CAF Compatibility
 
-This framework was developed against flat CAFs produced in **`v10_06_00_01p01`** (the NuGraph2-enabled icaruscode version). However, flat CAF branch names and structure are highly stable across icaruscode production versions — a systematic comparison across three versions confirms this.
+This framework was developed against flat CAFs produced in **`v10_06_00_01p01`** (the NuGraph2-enabled icaruscode version). However, flat CAF branch names and structure are highly stable across icaruscode production versions: a systematic comparison across three versions confirms this.
 
 ### v10_06_00_04p04 compatibility note
 All NuGraph2 variables (`rec.slc.ng_plane.*`, `rec.slc.reco.pfp.ngscore.*`, `rec.slc.ng_filt_pass_frac`) are confirmed present in v04p04 flat CAFs. Running with `USE_NUGRAPH` defined is fully supported against v04p04 outputs, provided the local sbnana build described in Option B above is used.
 
 ### Branch overlap across icaruscode versions
 
-A Jaccard similarity analysis of tree-qualified branch names across `v10_06_00_01p01`, `v10_06_00_04p04`, and `v10_06_00_06p03` shows **96–97.7% overlap** between versions:
+A Jaccard similarity analysis of tree-qualified branch names across `v10_06_00_01p01`, `v10_06_00_04p04`, and `v10_06_00_06p03` shows **96-97.7% overlap** between versions:
 
 ![Jaccard overlap of tree-qualified branch names](CAFVersionFigures/jaccard_branch_overlap.png)
 
@@ -373,13 +394,13 @@ The pairwise branch count comparison confirms that the vast majority of branches
 
 ### Implications
 
-- Variable names and structure in flat CAFs are highly stable across production versions — empirically, changes are at the **<4% level** in variable names between versions checked
+- Variable names and structure in flat CAFs are highly stable across production versions; empirically, changes are at the **<4% level** in variable names between versions checked
 - The first full BNB production run uses official CAFs from **`v10_06_00_06p03`**, and the macros compile and run correctly against those files 
-- **Pandora-only analysis** (i.e. `USE_NUGRAPH` commented out) works with standard flat CAFs from any production version — no NuGraph branches are required
+- **Pandora-only analysis** (i.e. `USE_NUGRAPH` commented out) works with standard flat CAFs from any production version, no NuGraph branches are required
 
 ---
 
 ## 📬 Contact
 
-**Sparshita Dey** — ICARUS collaboration
+**Sparshita Dey**, ICARUS collaboration
 GitHub: [@sparshitadey](https://github.com/sparshitadey)
