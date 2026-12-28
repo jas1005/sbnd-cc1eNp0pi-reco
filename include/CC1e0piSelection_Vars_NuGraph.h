@@ -70,6 +70,7 @@ namespace ana {
         return kNPFPs;
     });
 
+#ifdef NG_HAS_PLANE  // slc.ng_plane is not in every sbnanaobj (e.g. not in v10_00_05, used for v04p04)
     // =========================================================================
     // HIP tagging at vertex
     // =========================================================================
@@ -130,6 +131,8 @@ namespace ana {
         if (std::isnan(slc->ng_plane[2].unclustered_shr_hits) || slc->ng_plane[2].unclustered_shr_hits < 0) return -5;
         return slc->ng_plane[2].unclustered_shr_hits;
     });
+
+#endif // NG_HAS_PLANE
 
     // =========================================================================
     // Leading shower NuGraph score fractions
@@ -217,6 +220,7 @@ namespace ana {
                 {"ngmhlfrac",        "NG2 e^{#pm} mhl_frac",      Binning::Simple(20, 0,    1),  kLargestRecoShower_NuGraph_MhlFrac},
                 {"ngdiffrac",        "NG2 e^{#pm} dif_frac",      Binning::Simple(20, 0,    1),  kLargestRecoShower_NuGraph_DifFrac},
                 {"nghipfracleadp",   "NG2 p_{1} hip_frac",        Binning::Simple(20, 0,    1),  kLeadingProton_NuGraph_HipFrac},
+#ifdef NG_HAS_PLANE
                 {"nghiptagind1",     "Ind-1 ng_vtx_hip_hits [#]", Binning::Simple(20, 0,   40),  kProton_NuGraph_Ind1HIPTag},
                 {"nghiptagind2",     "Ind-2 ng_vtx_hip_hits [#]", Binning::Simple(20, 0,   40),  kProton_NuGraph_Ind2HIPTag},
                 {"nghiptagcoll",     "Coll ng_vtx_hip_hits [#]",  Binning::Simple(20, 0,   40),  kProton_NuGraph_CollHIPTag},
@@ -228,6 +232,7 @@ namespace ana {
                 {"unclshrhitsind1",  "Ind1 uncl. shr_hits [#]",  Binning::Simple(15, 0,  300),  kNuGraph_Ind1ShowerHits_Unclustered},
                 {"unclshrhitsind2",  "Ind2 uncl. shr_hits [#]",  Binning::Simple(15, 0,  300),  kNuGraph_Ind2ShowerHits_Unclustered},
                 {"unclshrhitscoll",  "Coll uncl. shr_hits [#]",  Binning::Simple(15, 0,  300),  kNuGraph_CollShowerHits_Unclustered},
+#endif // NG_HAS_PLANE
             };
             for (auto& p : extraLS) SelectionPlots_LowStat.push_back(p);
         }
