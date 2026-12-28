@@ -39,6 +39,7 @@ The analyzer reads step 2: the scores, the slices they belong to, and the first-
 | `xml/BNB_NuGraph_v10_06_00_04p04_mymodel_nugraphana.xml` | **Template** grid XML: the truth analyzer over existing stage-1 files |
 | `xml/BNB_NuGraph_v10_06_00_04p04_test.xml`, `..._NG2Stage1Analyser.xml` | The XMLs from the first (Giulia model) production, for reference |
 | `analyzer/ICARUSNuGraphAnalyzer_module.cc` | **Reference copy** of the analyzer. See the note below |
+| `tools/ngprec.py` | Terminal check of analyzer output: per-class recall / precision, confusion matrix, filter keep fractions. Compares models side by side |
 | `notebooks/` | Event viewer and truth checks (table further down) |
 
 > 📌 **About the analyzer copy.** The module only builds inside icaruscode, so the copy here is for reading. The version that builds lives in [`sparshitadey/icaruscode`](https://github.com/sparshitadey/icaruscode), branch `feature/sdey_NuGraph2_TruthAnalyzer_v04p04`, commit `617e12ef`. It's a modified version of the original analyzer by Riccardo Triozzi and Giuseppe Cerati.
@@ -136,6 +137,8 @@ lar -c fcl/nugraph_analyser_wtruth_v3.fcl -S my_stage1_files.list -T hist_nugrap
 ```
 
 **On the grid**, fill in `xml/BNB_NuGraph_v10_06_00_04p04_mymodel_nugraphana.xml` (tarball of the area with the analyzer, stage-1 file list) and submit the `nugraphana` stage.
+
+For a quick look before the notebooks: `python3 tools/ngprec.py mymodel="/path/to/nugraphana/*/*.root" --max-files 50`.
 
 > ⚠️ Read the scores with `ICARUSNuGraphAnalyzer`, not with a gallery/ROOT macro that re-joins hits from separate collections. Re-joining by channel and time mixes up which score belongs to which hit, so the plots look plausible but are wrong.
 
