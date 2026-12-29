@@ -28,14 +28,17 @@ CLEANUP_MACROS=${CLEANUP_MACROS:-0}
 # 0 (default) = no limit, process everything in BATCH_DIR.
 MAX_BATCHES=${MAX_BATCHES:-0}
 
-MACRO_SRC=/exp/icarus/data/users/sdey2/NuGraphReco/cc1e0pi_v3/src/CC1e0piSelection_MakeAll.C
-BATCH_DIR=/exp/icarus/data/users/sdey2/NuGraphReco/cc1e0pi_v3/input/cc1e0pi_batches
+# Paths default to this checkout of the repo; override any of them from the
+# environment, e.g. BATCH_DIR=/path/to/lists ./run_cc1e0pi_batches.sh
+TOP=${TOP:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}
+MACRO_SRC=${MACRO_SRC:-$TOP/src/CC1e0piSelection_MakeAll.C}
+BATCH_DIR=${BATCH_DIR:-$TOP/input/cc1e0pi_batches}   # one file list per batch
 
 # EDIT ME: path to your sbnana_v04p04 local products area (the one built
 # specifically for v04p04 CAF compatibility -- see the localProducts*/setup
 # you source interactively). Update this once and the environment setup
 # below no longer depends on the launching shell already having it sourced.
-SBNANA_AREA=/exp/icarus/data/users/sdey2/NuGraphReco/sbnana_v04p04
+SBNANA_AREA=${SBNANA_AREA:-/path/to/your/sbnana_v04p04}
 
 echo "=== Setting up CAFAna environment ==="
 # setup_icarus.sh / localProducts*/setup / mrbslp reference unset variables
@@ -57,8 +60,11 @@ echo "cafe resolved to: $(command -v cafe)"
 
 # Date-stamped output dir for .root outputs and logs (app is out of space,
 # so these go under data instead of alongside src/).
-RUN_DATE=$(date +%Y%m%d)
-RUN_BASE=/exp/icarus/data/users/sdey2/NuGraphReco/cc1e0pi_v3/output/data/${RUN_DATE}
+# RUN_DATE can be set by hand: if a run crosses midnight and you restart it the
+# next day, RUN_DATE=<yesterday> picks up the same folder, so finished batches
+# are skipped instead of redone.
+RUN_DATE=${RUN_DATE:-$(date +%Y%m%d)}
+RUN_BASE=${RUN_BASE:-$TOP/output/data/${RUN_DATE}}
 OUT_DIR="${RUN_BASE}/root"
 LOG_DIR="${RUN_BASE}/logs"
 
@@ -66,12 +72,17 @@ LOG_DIR="${RUN_BASE}/logs"
 # output dir) -- CC1e0piSelection_MakeAll.C uses relative includes
 # ("../include/Config.h" etc.) that resolve based on where cafe is run from.
 # Putting the macro copies anywhere else breaks those includes.
-MACRO_DIR=/exp/icarus/data/users/sdey2/NuGraphReco/cc1e0pi_v3/src/batches
+MACRO_DIR=$TOP/src/batches
 
 mkdir -p "$OUT_DIR" "$LOG_DIR" "$MACRO_DIR"
 echo "Run date: $RUN_DATE"
 echo "Root/logs under: $RUN_BASE"
 echo "Generated macros under: $MACRO_DIR"
+if grep -qE '^\s*#define USE_NUGRAPH' "$TOP/include/Config.h"; then
+    echo "Mode: NuGraph (USE_NUGRAPH is on in include/Config.h)"
+else
+    echo "Mode: Pandora (USE_NUGRAPH is off in include/Config.h)"
+fi
 
 # ---- sanity check the substitution targets exist exactly once (active line) ----
 N_LISTFILE_ACTIVE=$(grep -cE '^\s*const std::string listFile = ".*";' "$MACRO_SRC")

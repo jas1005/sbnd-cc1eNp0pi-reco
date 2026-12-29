@@ -1,0 +1,51 @@
+# nugraph_analyser_wtruth_v3.fcl -- ICARUSNuGraphAnalyzer (truth-inclusive), CryoE + CryoW
+# Same as v2 plus a CryoW instance and a generic output name. Standalone (no include of v2).
+#   lar -c nugraph_analyser_wtruth_v3.fcl -s <stage1>.root -n 5
+# Output: hist_nugraph_analyser_truth.root -> NuGraphAnaCryo{E,W}/NuGraphHitOutput (+ Event/Edep/Slice/PFP)
+
+#include "services_common_icarus.fcl"
+#include "services_icarus_simulation.fcl"
+
+process_name: NGAna
+services: {
+  TFileService: { fileName: "hist_nugraph_analyser_truth.root" }
+  message: { destinations: { LogStandardOut: { type: "cout" threshold: "INFO" } } }
+  @table::icarus_common_services
+  @table::icarus_backtracking_services
+  ParticleInventoryService: {
+    ParticleInventory: {
+      EveIdCalculator: "EmEveIdCalculator"
+      G4ModuleLabel: "largeant"
+      OverrideRealData: true
+    }
+  }
+}
+source: { module_type: RootInput  maxEvents: -1 }
+
+physics: {
+  analyzers: {
+    NuGraphAnaCryoE: {
+      module_type:  ICARUSNuGraphAnalyzer
+      NuGraphLabel: "NGMultiSliceCryoE"
+      SliceLabel:   "NCCSlicesCryoE"
+      PandoraLabel: "pandoraGausCryoE"
+      TruthLabel:   "generator"
+      HitTruthAssnsLabel: "mcassociationsGausCryoE"
+    }
+    NuGraphAnaCryoW: {
+      module_type:  ICARUSNuGraphAnalyzer
+      NuGraphLabel: "NGMultiSliceCryoW"
+      SliceLabel:   "NCCSlicesCryoW"
+      PandoraLabel: "pandoraGausCryoW"
+      TruthLabel:   "generator"
+      HitTruthAssnsLabel: "mcassociationsGausCryoW"
+    }
+  }
+  ana: [ NuGraphAnaCryoE, NuGraphAnaCryoW ]
+  end_paths: [ ana ]
+}
+
+services.BackTrackerService.BackTracker.G4ModuleLabel: "largeant"
+services.BackTrackerService.BackTracker.SimChannelModuleLabel: "merge"
+# a @table:: above sets its own TFileService name; last assignment wins, so force ours
+services.TFileService.fileName: "hist_nugraph_analyser_truth.root"

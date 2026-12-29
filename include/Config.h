@@ -11,6 +11,11 @@
 // -----------------------------------------------------------------------------
 // #define USE_NUGRAPH
 
+// Only with USE_NUGRAPH. Turns on the per-plane NuGraph variables (slc.ng_plane:
+// vertex HIP hits, shower hits). Leave it off if your sbnanaobj has no ng_plane,
+// e.g. the local sbnana build used for v10_06_00_04p04 CAFs (sbnanaobj v10_00_05).
+// #define NG_HAS_PLANE
+
 // -----------------------------------------------------------------------------
 // Energy thresholds (nominal values)
 // These are used in the truth signal definition and reco cuts

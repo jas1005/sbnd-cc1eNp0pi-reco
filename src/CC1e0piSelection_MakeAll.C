@@ -357,13 +357,9 @@ void DrawSelectionPlot(const PlotDef& plotDef,
 // =============================================================================
 void CC1e0piSelection_MakeAll()
 {
-    //const std::string listFile = "/exp/icarus/app/users/csaia/bnb_nominalflux_caf_small.list"; //BNB MC file list (500 files ~ 10k events) in v10_06_00_06p03 used for debug-only (too low stats for reliable results --> huge error bars)
-    //const std::string listFile = "/exp/icarus/app/users/csaia/bnb_nominalflux_caf.list"; //BNB MC file list (All files!) in v10_06_00_06p03 
-    //const std::string listFile = "/exp/icarus/app/users/sdey2/fileLists/BNB_NuGraph_v10_06_00_04p04_flatcafs_v2.list";
-    //const std::string listFile = "/exp/icarus/data/users/sdey2/NuGraphReco/cc1e0pi_v4_Nov26/input/v06p03_nue_standard_flatcaf.list";
-    //const std::string listFile = "/exp/icarus/data/users/sdey2/NuGraphReco/cc1e0pi_v4_Nov26/input/BNB_nue_v10_25_00_flatcaf.list";
-    //const std::string listFile = "/exp/icarus/data/users/sdey2/NuGraphReco/cc1e0pi_v4_Nov26/input/test2.list"; //test of the v10_25 with 2 files
-    const std::string listFile = "/exp/icarus/data/users/sdey2/NuGraphReco/ClaraModels/lists/caf_flat_ClaraAND_1114.list";
+    // EDIT ME: a text file with one flat CAF path per line (xrootd URLs or /pnfs paths).
+    // Official BNB MC overlay, v10_06_00_06p03: /exp/icarus/app/users/csaia/bnb_nominalflux_caf.list (~28.6k files)
+    const std::string listFile = "/path/to/your/flatcaf.list";
     
     std::vector<std::string> fileList;
     std::ifstream fin(listFile);
@@ -531,9 +527,8 @@ void CC1e0piSelection_MakeAll()
     gROOT->SetBatch(kTRUE);
     SetPrettyStyle();
 
-    // TFile FOut("../output/root/CC1e0piSelection_All_v10_06_00_06p03_pandoraonly.root", "RECREATE");
-    // TFile FOut("../output/root/CC1e0piSelection_All_v10_25_ext_pandoraonly.root", "RECREATE");
-    TFile FOut("../output/root/CC1e0piSelection_All_v10_06_00_04p04_ClaraAND_1114.root", "RECREATE"); //ran macro on the 18th Nov 2026 
+    // output file (the batch scripts replace this line for each batch)
+    TFile FOut("../output/root/CC1e0piSelection_All.root", "RECREATE");
 
     // =========================================================================
     // Efficiency outputs

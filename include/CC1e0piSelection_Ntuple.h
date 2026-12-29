@@ -629,6 +629,7 @@ namespace ana {
 #ifdef USE_NUGRAPH
     // NuGraph event-level
     const Var kNtuple_NGFilterFraction([](const caf::SRSliceProxy* slc) -> double { return safe(slc->ng_filt_pass_frac); });
+#ifdef NG_HAS_PLANE
     const Var kNtuple_NGVtxHipHitsInd1([](const caf::SRSliceProxy* slc) -> double { return slc->ng_plane[0].ng_vtx_hip_hits; });
     const Var kNtuple_NGVtxHipHitsInd2([](const caf::SRSliceProxy* slc) -> double { return slc->ng_plane[1].ng_vtx_hip_hits; });
     const Var kNtuple_NGVtxHipHitsColl([](const caf::SRSliceProxy* slc) -> double { return slc->ng_plane[2].ng_vtx_hip_hits; });
@@ -638,6 +639,7 @@ namespace ana {
     const Var kNtuple_NGUnclShrHitsInd1([](const caf::SRSliceProxy* slc) -> double { return slc->ng_plane[0].unclustered_shr_hits; });
     const Var kNtuple_NGUnclShrHitsInd2([](const caf::SRSliceProxy* slc) -> double { return slc->ng_plane[1].unclustered_shr_hits; });
     const Var kNtuple_NGUnclShrHitsColl([](const caf::SRSliceProxy* slc) -> double { return slc->ng_plane[2].unclustered_shr_hits; });
+#endif // NG_HAS_PLANE
 
 #endif // USE_NUGRAPH
     // =========================================================================
@@ -883,6 +885,7 @@ namespace ana {
 #ifdef USE_NUGRAPH
         // NuGraph event-level
         {"ng_filter_fraction",           kNtuple_NGFilterFraction},
+#ifdef NG_HAS_PLANE
         {"ng_vtx_hip_hits_ind1",         kNtuple_NGVtxHipHitsInd1},
         {"ng_vtx_hip_hits_ind2",         kNtuple_NGVtxHipHitsInd2},
         {"ng_vtx_hip_hits_coll",         kNtuple_NGVtxHipHitsColl},
@@ -892,6 +895,7 @@ namespace ana {
         {"ng_uncl_shr_hits_ind1",        kNtuple_NGUnclShrHitsInd1},
         {"ng_uncl_shr_hits_ind2",        kNtuple_NGUnclShrHitsInd2},
         {"ng_uncl_shr_hits_coll",        kNtuple_NGUnclShrHitsColl},
+#endif // NG_HAS_PLANE
 #endif // USE_NUGRAPH
                 // fixed cut flags
         {"pass_not_clear_cosmic",        kNtuple_PassNotClearCosmic},
