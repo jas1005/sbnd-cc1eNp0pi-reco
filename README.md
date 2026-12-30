@@ -121,20 +121,22 @@ icarus-cc1e0pi-reco/
 
 ## 🛠️ Environment Setup
 
-### 1. Start the SL7 container and set up ICARUS
+### 1. Get a token
 
-```bash
-sh /exp/$(id -ng)/data/users/vito/podman/start_SL7dev_jsl.sh
-source /cvmfs/icarus.opensciencegrid.org/products/icarus/setup_icarus.sh
-```
-
-### 2. Get a token
+Token must be gotten outside SL7 container due to `SSLError: certificate verify failed`.
 
 ```bash
 htgettoken -a htvaultprod.fnal.gov -i icarus
 ```
 
 > ⚠️ **If you see `ImportError: No module named 'site'`**, your token has likely expired. Simply repeat the `htgettoken` command above.
+
+### 2. Start the SL7 container and set up ICARUS
+
+```bash
+sh /exp/$(id -ng)/data/users/vito/podman/start_SL7dev_jsl.sh
+source /cvmfs/icarus.opensciencegrid.org/products/icarus/setup_icarus.sh
+```
 
 ### 3. Set up the analysis environment
 
