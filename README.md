@@ -1,6 +1,8 @@
-# 🔬 ICARUS CC1e0pi Selection Framework
+# 🔬 SBND CC1eNp0pi Selection Framework
 
-> A modular CAFAna/SBNAna-based selection framework for the **BNB CC1eNp0$\pi$** channel in ICARUS, supporting both Pandora (legacy) and NuGraph2 reconstruction workflows, plus the stage-1 tooling to run your own NuGraph2 model.
+> A modular CAFAna/SBNAna-based selection framework for the **BNB CC1eNp0$\pi$** channel in SBND, supporting both Pandora (legacy) and NuGraph2 reconstruction workflows, plus the stage-1 tooling to run your own NuGraph2 model.
+
+> This repo was originally forked from [Sparshita Dey's icarus-cc1e0pi-reco repository](https://github.com/sparshitadey/icarus-cc1e0pi-reco/). It is being repurposed for an equivalent selection for SBND.
 
 ---
 
@@ -131,7 +133,7 @@ htgettoken -a htvaultprod.fnal.gov -i icarus
 
 > ⚠️ **If you see `ImportError: No module named 'site'`**, your token has likely expired. Simply repeat the `htgettoken` command above.
 
-### 2. Start the SL7 container and set up ICARUS
+### 2. Start the SL7 container and set up SBND Resources
 
 ```bash
 sh /exp/$(id -ng)/data/users/vito/podman/start_SL7dev.sh
@@ -406,3 +408,6 @@ The pairwise branch count comparison confirms that the vast majority of branches
 
 **Sparshita Dey**, ICARUS collaboration
 GitHub: [@sparshitadey](https://github.com/sparshitadey)
+
+**Jacob Smith**, SBND collaboration
+GitHub: [@jas1005](https://github.com/jas1005)
