@@ -134,7 +134,7 @@ htgettoken -a htvaultprod.fnal.gov -i icarus
 ### 2. Start the SL7 container and set up ICARUS
 
 ```bash
-sh /exp/$(id -ng)/data/users/vito/podman/start_SL7dev_jsl.sh
+sh /exp/$(id -ng)/data/users/vito/podman/start_SL7dev.sh
 source /cvmfs/icarus.opensciencegrid.org/products/icarus/setup_icarus.sh
 ```
 
@@ -146,7 +146,7 @@ Choose based on which icaruscode version you need:
 
 ```bash
 cd /exp/icarus/data/users/sdey2/NuGraphReco/sbnana_NG2
-sh /exp/$(id -ng)/data/users/vito/podman/start_SL7dev_jsl.sh
+sh /exp/$(id -ng)/data/users/vito/podman/start_SL7dev.sh
 source /cvmfs/icarus.opensciencegrid.org/products/icarus/setup_icarus.sh
 source local*/setup
 mrbslp
@@ -158,7 +158,7 @@ htgettoken -a htvaultprod.fnal.gov -i icarus
 Use a **fresh shell** for this, one that hasn't sourced an icaruscode dev area. Stacking two mrb areas in one shell mixes up `PATH`.
 
 ```bash
-sh /exp/$(id -ng)/data/users/vito/podman/start_SL7dev_jsl.sh
+sh /exp/$(id -ng)/data/users/vito/podman/start_SL7dev.sh
 source /cvmfs/icarus.opensciencegrid.org/products/icarus/setup_icarus.sh
 cd /exp/icarus/data/users/sdey2/NuGraphReco/sbnana_v04p04
 source localProducts*/setup && mrbslp
