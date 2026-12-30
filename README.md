@@ -92,7 +92,7 @@ A quick map from *"I want X"* to *"run Y"*:
 ## 📁 Repository Structure
 
 ```
-icarus-cc1e0pi-reco/
+sbnd-cc1e0pi-reco/
 |
 +-- include/
 |   +-- Config.h                          # Tunable constants, USE_NUGRAPH / NG_HAS_PLANE / NTUPLE_KEEP_PRE_FLASH
@@ -128,31 +128,24 @@ icarus-cc1e0pi-reco/
 Token must be gotten outside SL7 container due to `SSLError: certificate verify failed`.
 
 ```bash
-htgettoken -a htvaultprod.fnal.gov -i icarus
+htgettoken -a htvaultprod.fnal.gov -i sbnd
 ```
 
 > ⚠️ **If you see `ImportError: No module named 'site'`**, your token has likely expired. Simply repeat the `htgettoken` command above.
 
-### 2. Start the SL7 container and set up SBND Resources
-
-```bash
-sh /exp/$(id -ng)/data/users/vito/podman/start_SL7dev.sh
-source /cvmfs/icarus.opensciencegrid.org/products/icarus/setup_icarus.sh
-```
-
-### 3. Set up the analysis environment
+### 2. Set up the analysis environment
 
 Choose based on which icaruscode version you need:
 
 #### Option A: icaruscode `v10_06_00_01p01` *(NuGraph variables)*
 
 ```bash
-cd /exp/icarus/data/users/sdey2/NuGraphReco/sbnana_NG2
+cd /exp/sbnd/app/users/smithja/NuGraphReco/sbnana_NG2
 sh /exp/$(id -ng)/data/users/vito/podman/start_SL7dev.sh
-source /cvmfs/icarus.opensciencegrid.org/products/icarus/setup_icarus.sh
-source local*/setup
+source /cvmfs/sbnd.opensciencegrid.org/products/sbnd/setup_sbnd.sh
+source localProducts*/setup
 mrbslp
-htgettoken -a htvaultprod.fnal.gov -i icarus
+which cafe    # should point inside sbnana_NG2/localProducts...
 ```
 
 #### Option B: icaruscode `v10_06_00_04p04` *(2D deconvolution)*
@@ -160,15 +153,15 @@ htgettoken -a htvaultprod.fnal.gov -i icarus
 Use a **fresh shell** for this, one that hasn't sourced an icaruscode dev area. Stacking two mrb areas in one shell mixes up `PATH`.
 
 ```bash
+cd /exp/sbnd/app/users/smithja/NuGraphReco/sbnana_v04p04
 sh /exp/$(id -ng)/data/users/vito/podman/start_SL7dev.sh
-source /cvmfs/icarus.opensciencegrid.org/products/icarus/setup_icarus.sh
-cd /exp/icarus/data/users/sdey2/NuGraphReco/sbnana_v04p04
-source localProducts*/setup && mrbslp
-htgettoken -a htvaultprod.fnal.gov -i icarus
+source /cvmfs/sbnd.opensciencegrid.org/products/sbnd/setup_sbnd.sh
+source localProducts*/setup
+mrbslp
 which cafe    # should point inside sbnana_v04p04/localProducts...
 ```
 
-> ⚠️ A locally built sbnana is required for v04p04 CAFs. The UPS version (`v10_01_01`) is compiled for an older kernel (`Linux64bit+3.10-2.17`) and causes heap corruption when reading v04p04 flat CAFs. The local build at `/exp/icarus/data/users/sdey2/NuGraphReco/sbnana_v04p04` compiles the same tag natively for `Linux64bit+5.14-2.17`.
+> ⚠️ A locally built sbnana is required for v04p04 CAFs. The UPS version (`v10_01_01`) is compiled for an older kernel (`Linux64bit+3.10-2.17`) and causes heap corruption when reading v04p04 flat CAFs. The local build at `/exp/sbnd/app/users/smithja/NuGraphReco/sbnana_v04p04` compiles the same tag natively for `Linux64bit+5.14-2.17`.
 
 > 💡 If the container start fails with a glibc/apptainer error, it can quietly wipe your bearer token. Run `htgettoken` again before reading anything from `/pnfs`.
 
